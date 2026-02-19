@@ -271,11 +271,11 @@ func readGGUF[T any](llm *gguf, r io.Reader) (T, error) {
 }
 
 func writeGGUF[V any](w io.Writer, t uint32, v V) error {
-	if err := binary.Write(w, binary.LittleEndian, t); err != nil {
+	if err := binary.Write(w, binary.BigEndian, t); err != nil {
 		return err
 	}
 
-	return binary.Write(w, binary.LittleEndian, v)
+	return binary.Write(w, binary.BigEndian, v)
 }
 
 func readGGUFV1String(llm *gguf, r io.Reader) (string, error) {
@@ -357,11 +357,11 @@ func readGGUFString(llm *gguf, r io.Reader) (string, error) {
 }
 
 func writeGGUFString(w io.Writer, s string) error {
-	if err := binary.Write(w, binary.LittleEndian, ggufTypeString); err != nil {
+	if err := binary.Write(w, binary.BigEndian, ggufTypeString); err != nil {
 		return err
 	}
 
-	if err := binary.Write(w, binary.LittleEndian, uint64(len(s))); err != nil {
+	if err := binary.Write(w, binary.BigEndian, uint64(len(s))); err != nil {
 		return err
 	}
 
@@ -480,32 +480,32 @@ func readGGUFArrayData[T any](llm *gguf, r io.Reader, a *array[T]) (any, error) 
 
 // writeGGUFArray writes a slice s of type E to the write with a gguf type of t
 func writeGGUFArray[S ~[]E, E any](w io.Writer, t uint32, s S) error {
-	if err := binary.Write(w, binary.LittleEndian, ggufTypeArray); err != nil {
+	if err := binary.Write(w, binary.BigEndian, ggufTypeArray); err != nil {
 		return err
 	}
 
-	if err := binary.Write(w, binary.LittleEndian, t); err != nil {
+	if err := binary.Write(w, binary.BigEndian, t); err != nil {
 		return err
 	}
 
-	if err := binary.Write(w, binary.LittleEndian, uint64(len(s))); err != nil {
+	if err := binary.Write(w, binary.BigEndian, uint64(len(s))); err != nil {
 		return err
 	}
 
 	if t == ggufTypeString {
 		for _, e := range any(s).([]string) {
-			if err := binary.Write(w, binary.LittleEndian, uint64(len(e))); err != nil {
+			if err := binary.Write(w, binary.BigEndian, uint64(len(e))); err != nil {
 				return err
 			}
 
-			if err := binary.Write(w, binary.LittleEndian, []byte(e)); err != nil {
+			if err := binary.Write(w, binary.BigEndian, []byte(e)); err != nil {
 				return err
 			}
 		}
 		return nil
 	}
 
-	return binary.Write(w, binary.LittleEndian, s)
+	return binary.Write(w, binary.BigEndian, s)
 }
 
 func WriteGGUF(f *os.File, kv fs.Config, ts []*Tensor) error {
@@ -514,19 +514,19 @@ func WriteGGUF(f *os.File, kv fs.Config, ts []*Tensor) error {
 		return fmt.Errorf("architecture not set")
 	}
 
-	if err := binary.Write(f, binary.LittleEndian, []byte("GGUF")); err != nil {
+	if err := binary.Write(f, binary.BigEndian, []byte("GGUF")); err != nil {
 		return err
 	}
 
-	if err := binary.Write(f, binary.LittleEndian, uint32(3)); err != nil {
+	if err := binary.Write(f, binary.BigEndian, uint32(3)); err != nil {
 		return err
 	}
 
-	if err := binary.Write(f, binary.LittleEndian, uint64(len(ts))); err != nil {
+	if err := binary.Write(f, binary.BigEndian, uint64(len(ts))); err != nil {
 		return err
 	}
 
-	if err := binary.Write(f, binary.LittleEndian, uint64(kv.Len())); err != nil {
+	if err := binary.Write(f, binary.BigEndian, uint64(kv.Len())); err != nil {
 		return err
 	}
 
@@ -587,11 +587,11 @@ func ggufWriteKV(ws io.WriteSeeker, arch, k string, v any) error {
 	}
 
 	slog.Debug(k, "type", fmt.Sprintf("%T", v))
-	if err := binary.Write(ws, binary.LittleEndian, uint64(len(k))); err != nil {
+	if err := binary.Write(ws, binary.BigEndian, uint64(len(k))); err != nil {
 		return err
 	}
 
-	if err := binary.Write(ws, binary.LittleEndian, []byte(k)); err != nil {
+	if err := binary.Write(ws, binary.BigEndian, []byte(k)); err != nil {
 		return err
 	}
 
@@ -644,29 +644,29 @@ func ggufWriteKV(ws io.WriteSeeker, arch, k string, v any) error {
 
 func ggufWriteTensorInfo(ws io.WriteSeeker, t *Tensor) error {
 	slog.Debug(t.Name, "kind", t.Kind, "shape", t.Shape, "offset", t.Offset)
-	if err := binary.Write(ws, binary.LittleEndian, uint64(len(t.Name))); err != nil {
+	if err := binary.Write(ws, binary.BigEndian, uint64(len(t.Name))); err != nil {
 		return err
 	}
 
-	if err := binary.Write(ws, binary.LittleEndian, []byte(t.Name)); err != nil {
+	if err := binary.Write(ws, binary.BigEndian, []byte(t.Name)); err != nil {
 		return err
 	}
 
-	if err := binary.Write(ws, binary.LittleEndian, uint32(len(t.Shape))); err != nil {
+	if err := binary.Write(ws, binary.BigEndian, uint32(len(t.Shape))); err != nil {
 		return err
 	}
 
 	for _, n := range t.Shape {
-		if err := binary.Write(ws, binary.LittleEndian, n); err != nil {
+		if err := binary.Write(ws, binary.BigEndian, n); err != nil {
 			return err
 		}
 	}
 
-	if err := binary.Write(ws, binary.LittleEndian, t.Kind); err != nil {
+	if err := binary.Write(ws, binary.BigEndian, t.Kind); err != nil {
 		return err
 	}
 
-	return binary.Write(ws, binary.LittleEndian, t.Offset)
+	return binary.Write(ws, binary.BigEndian, t.Offset)
 }
 
 func ggufPadding(offset, align int64) int64 {

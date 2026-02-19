@@ -18,7 +18,7 @@ type lazy[T any] struct {
 
 func newLazy[T any](f *File, fn func() (T, error)) (*lazy[T], error) {
 	it := lazy[T]{}
-	if err := binary.Read(f.reader, binary.LittleEndian, &it.count); err != nil {
+	if err := binary.Read(f.reader, binary.BigEndian, &it.count); err != nil {
 		return nil, err
 	}
 

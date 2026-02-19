@@ -515,7 +515,7 @@ const (
 var ErrUnsupportedFormat = errors.New("unsupported model format")
 
 func DetectContentType(b []byte) string {
-	switch binary.LittleEndian.Uint32(b[:4]) {
+	switch binary.BigEndian.Uint32(b[:4]) {
 	case FILE_MAGIC_GGML:
 		return "ggml"
 	case FILE_MAGIC_GGMF:
@@ -539,14 +539,14 @@ func Decode(rs io.ReadSeeker, maxArraySize int) (*GGML, error) {
 	rs = bufioutil.NewBufferedSeeker(rs, 32<<10)
 
 	var magic uint32
-	if err := binary.Read(rs, binary.LittleEndian, &magic); err != nil {
+	if err := binary.Read(rs, binary.BigEndian, &magic); err != nil {
 		return nil, err
 	}
 
 	var c container
 	switch magic {
 	case FILE_MAGIC_GGUF_LE:
-		c = &containerGGUF{ByteOrder: binary.LittleEndian, maxArraySize: maxArraySize}
+		c = &containerGGUF{ByteOrder: binary.BigEndian, maxArraySize: maxArraySize}
 	case FILE_MAGIC_GGUF_BE:
 		c = &containerGGUF{ByteOrder: binary.BigEndian, maxArraySize: maxArraySize}
 	default:

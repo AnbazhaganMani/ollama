@@ -53,7 +53,7 @@ func Open(path string) (f *File, err error) {
 
 	f.reader = newBufferedReader(f.file, 32<<10)
 
-	if err := binary.Read(f.reader, binary.LittleEndian, &f.Magic); err != nil {
+	if err := binary.Read(f.reader, binary.BigEndian, &f.Magic); err != nil {
 		return nil, err
 	}
 
@@ -61,7 +61,7 @@ func Open(path string) (f *File, err error) {
 		return nil, fmt.Errorf("%w file type %v", ErrUnsupported, f.Magic)
 	}
 
-	if err := binary.Read(f.reader, binary.LittleEndian, &f.Version); err != nil {
+	if err := binary.Read(f.reader, binary.BigEndian, &f.Version); err != nil {
 		return nil, err
 	}
 
@@ -181,7 +181,7 @@ func (f *File) readKeyValue() (KeyValue, error) {
 }
 
 func read[T any](f *File) (t T, err error) {
-	err = binary.Read(f.reader, binary.LittleEndian, &t)
+	err = binary.Read(f.reader, binary.BigEndian, &t)
 	return t, err
 }
 
